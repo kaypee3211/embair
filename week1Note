@@ -1,0 +1,16 @@
+Pamiec flash - jest nieulotna  tzn zachowuje zawartosc po odcieciu zasilania, ma wiecej pamieci niz ram ale potrzebuje specjalnych procedur.
+
+.text - przechowuje skomplikowane instrukcje maszynowe funkcji np main(), obsluga przerwan, sterowniki peryferiow
+.rodata - przechowuje dane ktore nie zmieniaja swojej wartosci jak const, komunikaty tekstowe,
+
+
+Pamiec ram - jest ulotna, znacznie mniejsza, ale pozwala na szybki odczyt i dowolny zapis w czasie wykonywanego programu.
+
+.data - zmienne globalne i static  zainicjalizowane. wartości początkowe zmiennych z .data siedzą we Flash (żeby przetrwać brak zasilania), a przed main() kod startowy kopiuje je do RAM. Dopiero w RAM program czyta i zmienia ich bieżące wartości
+
+.bss - zmienne globalne i static wyzerowanie, kod startowy zeruje caly zakres pamieci .bss w RAM na starcie programu.
+stack -  zarzadzanie pamiecia automatyczne, czas zycia do zakonczenia funkcji/bloku, szybki i przewidywalny,
+heap - obszar w pamieci ram przeznaczony na dynamiczna alokacje pamieci w trakcie dzialania programu - gdy z góry nie wiadomo, ile pamięci będzie potrzebne dla konkretnego bufora/obiektu albo jak długo ma żyć w trakcie działania programu - malloc() free()
+
+
+
