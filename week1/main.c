@@ -1,4 +1,6 @@
 #include <stdint.h>
+#include <stdio.h>
+#include "ringBuffers.h"
 
 //unsigned - only positive numbers
 
@@ -40,7 +42,7 @@ int main() {
         int8_t lat;
         int8_t lon;
         int8_t alt;
-    }
+    };
 
     struct location loc = {0,10,20}; // new struct object with its own memory
 
@@ -61,7 +63,17 @@ int main() {
     //reg &= ~(1U << 5) - set bit 5 to zero - and with negation
     //reg ^= (1U << 5) - switch bit to opposite state - XOR
 
+    uint8_t exampleData[5]; //array length of 5
+    circ_buff_t myBuffor = {
+        .buffer = exampleData,
+        .head = 0,
+        .tail = 0,
+        .maxlen = 5
+    };
 
+
+    circ_buff_push(&myBuffor, 42);
+    circ_buff_push(&myBuffor, 52);
     return 0;
 }
 

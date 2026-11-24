@@ -10,3 +10,4 @@ int circ_buff_push(circ_buff_t *c, uint8_t data) {
     c->head = next_head;
     return 0;
 }
+//head is like a finger pointing to program "there it is - free memory, with anothers functions call"
