@@ -1,64 +1,51 @@
-1.Condenstators:
-Based on battery used
+1.motors:
+4xbrushed motors 8520
 
-2.Transistors:
+2.proppelers:
+45mm||55mm
+
+3.Stabilizator and ESC:
 4xAO3400A
+4xXC6206P332MR - low-droput (LDO)
 
-3.Tranveiver:
-_xSN65HVD230DR rx,tx - > CAN
+4.diode:
+4xschotyykego diode
 
+5.battery:
 
-4.Battery:
+6.Radio:
+1xnrf24l01
 
+7.Proccesors:
+1xSTM32F405RGT6
+1x ST Link V2
 
-5.Computer:
-STM32F103C8T6 - for pilot 72mhz, 64kb flash, 2spi 3uart, 
-STM32F405RGT6 - for drone 168mhz, dps instructions, 1024kb flash, 3spi 6uart,
-st-link v2 / st-link v3 
-
-
-6.Motors:
-4xbrushlers motors
-
-7.Gps:
-
-
-8.Pcb:
-1xpcb
-
-9.Stabilizator:
-2xams1117
-
-
-10.Acelelator:
+8.Acelelator:
 1xICM-42688-P
 
-
-11.Diode:
-4xdiode shottykego
+9.Resistors:
 
 
-12.Propellers:
-
-
-13.Radio:
-1xnrf - for drone, 1xnrf for pilot
-
-
-14.sond: - for measurign system
-
-
-15.Barometer:
-1xDPS310
-
-
-
-Weight:
-
-
-
-Price:
+10.Condenstators:
 
 
 
 
+Pilot:
+1.1.Radio:
+1xnrf24l01
+
+1.2.Proccesors:
+1xSTM32F103C8T6
+
+1.3.Mechanical:
+2xanalog joysticks
+1xARM
+
+1.4.Battery:
+
+
+1.5.Stabilizator:
+
+
+1.6.Condenstators:
