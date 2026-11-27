@@ -29,15 +29,17 @@
 10.Condenstators:
 
 
-
 11.Gps:
 
 
-12.Transistors:
+13.Barometer:
+1xDPS310
 
 
 
-
+Additions:
+W25Q128JV - playing role of black box (flash)
+2xSN65HVD230DR - CAN
 
 
 
