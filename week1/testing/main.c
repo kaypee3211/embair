@@ -16,8 +16,12 @@ int main() {
         .tail = 0,
         .maxlen = 16
     };
+    //argument is pointer to array
     addLatLon(&gpsLocation,r);
+    pushLatLon(&gpsLocation);
+    float wynik = 0;
 
+    peekLatLon(&gpsLocation, &wynik);
     return 0;
 
 }

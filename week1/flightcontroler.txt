@@ -12,6 +12,7 @@
 4xschotyykego diode
 
 5.battery:
+1s 650mah
 
 6.Radio:
 1xnrf24l01
@@ -24,10 +25,11 @@
 1xICM-42688-P
 
 9.Resistors:
-
+4x100om
+4x10kom
 
 10.Condenstators:
-
+_x100uf
 
 11.Gps:
 
@@ -55,6 +57,7 @@ Pilot:
 1xARM
 
 1.4.Battery:
+1s 500mah
 
 
 1.5.Stabilizator:
