@@ -10,9 +10,14 @@ typedef struct {
     const int maxLen;
 } ringbuff;
 
+
+
+
+
+
 int addToStruct(ringbuff *c, uint8_t data);
 
-
+extern ringbuff siema; //the siema is 100% dont error with unknown values
 //pointers
 //struct and ->
 //file h and file c
