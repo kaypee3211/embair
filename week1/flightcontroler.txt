@@ -4,9 +4,13 @@
 2.proppelers:
 45mm||55mm
 
-3.Stabilizator and ESC:
-4xAO3400A
-4xXC6206P332MR - low-droput (LDO)
+3.Stabilizator:
+
+_xTPS61023 (5v) -> volt boost (do tego cewka)
+AMS1117-3.3 -> stabilize
+
+3.1 Transistors:
+4xAO3400A   
 
 4.diode:
 4xschotyykego diode
@@ -28,8 +32,14 @@
 4x100om
 4x10kom
 
-10.Condenstators:
+
+10.Condenstators: nf vs uf
 _x100uf
+_x100nf
+
+rezonator kwarcowy 8mhz i 16mhz
+2x18pf //2pf konsendaotr
+
 
 11.Gps:
 
