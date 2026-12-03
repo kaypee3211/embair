@@ -1,0 +1,15 @@
+CMSIS - header layer giving direct access to hardware registers in C
+HAL - using graphic u can combine each pin to others and program will write algorithm by its own. Its ready highlevel library.
+
+
+Controler of interupts : NVIC:
+-intterupts - when there is more important thing to do by algorith we use intterupt in our current code to focus on more important stuff:
+-nesting - higher priority tasks can stop actual algorithm and after tasks end can go back to it
+-priority - every nest has its own priority. Lower number = higher priority
+-isr - the special short function that runs when the interrupt happens
+-vector table - a list in memory containing the exact same address of all ISR so the CPU knows where to jump.
+
+Clocks:
+-internal clock HSI -  16MHz, not accurate, ready after start, vulnerable to temperature
+-quartz crystal resonator HSE - between 4MHZ - 26MHz, accurate
+-PLL loop - takes 8MH (or other) from quartz cyrstal rezonator and speed it up to 168MHz to be comparatible with stm32 needs. While writing algoirth it should be included what PLL will work on 168MHza

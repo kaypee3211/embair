@@ -1,0 +1,32 @@
+parrarel - sending one bit with one line - u need 17 lines to send 16 ( not effective but faster)
+
+
+
+
+serial - sending one bit in one line u need 1 line to send 17 bites but its 16 times slower
+
+
+serial:
+synchronic - sending data with clock timer:
+
+-i2c:
+sda:data
+scl:clock
+-can only send or receiver
+-master and slave too
+
+-spi:
+-master(decide when to talk and with who and what tempo): the device reciving data or can also send data
+-slave: the device sending or reciving data
+-data-sclk: clock, mosi:slave(input) and for master (output)
+-miso:slave(output) and for master input
+-can send and receiver at the same time
+-cs port is choosing, what slave master talk to
+
+
+
+asynchronic - sending data without clock :
+-uart:
+-tx- generator
+-tx-  deceiver
+-high - 1, low - 0

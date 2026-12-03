@@ -1,8 +1,8 @@
 1.motors:
-4xbrushed motors 8520
+4xbrushed motors 8520 - 3.8V
 
-2.proppelers:
-45mm||55mm
+2.proppelers
+45mm||55mm:
 
 3.Stabilizator:
 
@@ -33,9 +33,14 @@ AMS1117-3.3 -> stabilize
 4x10kom
 
 
-10.Condenstators: nf vs uf
-_x100uf
-_x100nf
+10.Condenstators:
+cerammic vs electrolytic:
+ceramic dont have polarisatiion (+-) and is faster than electrolytic and have very high reliability but have less power values
+
+
+
+
+
 
 rezonator kwarcowy 8mhz i 16mhz
 2x18pf //2pf konsendaotr
