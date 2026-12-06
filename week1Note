@@ -14,8 +14,8 @@ heap - obszar w pamieci ram przeznaczony na dynamiczna alokacje pamieci w trakci
 
 
 
-    //volatile - telling the compiler to not optimasiation this variable bcs it could be changes though another actions
-    //regular variables are being optimationsn by cashe, the compiler base that only this code in this thread have impact on the variables while volatile says that another threads have impact
+//volatile - telling the compiler to not optimasiation this variable bcs it could be changes though another actions
+//regular variables are being optimationsn by cashe, the compiler base that only this code in this thread have impact on the variables while volatile says that another threads have impact
 with volatile the compiler goes everytime to variable check value and changes it if program has that opertaion
 
 OSC_IN and OSC_OUT -  quartz crystal resonator (its funciton is to generate a highly stable clock signal taht sets the operating rhytm for a microcontroller or digital circuit)

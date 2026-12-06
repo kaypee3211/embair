@@ -9,7 +9,108 @@ Controler of interupts : NVIC:
 -isr - the special short function that runs when the interrupt happens
 -vector table - a list in memory containing the exact same address of all ISR so the CPU knows where to jump.
 
+
+
+
+
+stm32 - 32 bits first bit - is connected to first pin on stm32
+when there is more than 32 pins  then -> for example 405 the producnet splitted it into 3 parts GPIOA,GPIOB,GPIOC so the first bit in GPIOA -> PA0
+
+
+task1:
+the stm32 works synchronized with to the clock
+faster clock frequency - faster instruction procesing
+
+
 Clocks:
--internal clock HSI -  16MHz, not accurate, ready after start, vulnerable to temperature
--quartz crystal resonator HSE - between 4MHZ - 26MHz, accurate
+-internal clock HSI (high speed internal) -  16MHz, not accurate, ready after start, vulnerable to temperature, can be used in PPL clock source, after mcu reset hsi is used as sysclk by default
+-quartz crystal resonator HSE (high speed external lock) - between 4MHZ - 26MHz, accurate
+-lse (low speed external) - 32,768kHz crystal or rezonator, used to support RTC with low power consuption
+-lsi - (low speed internal) - 32kHz, used to support RTC and IWDG,
 -PLL loop - takes 8MH (or other) from quartz cyrstal rezonator and speed it up to 168MHz to be comparatible with stm32 needs. While writing algoirth it should be included what PLL will work on 168MHza
+-RTC - real time clock (built in every stm32)
+-RCC - reset and clock control - the brain of stm32 
+
+clock tree: 
+1.hsi or hse
+2.PPL
+3.Prescalers - every part need more or less frequency we use dividers to set lower needed to its properly freq
+4.Register - for example RCC->AHB1ENR etc.
+
+
+RCC->CR     -TURN ON CLOCK
+
+0-hsion (HSI)
+1-hsirdy - just and information flag - dont bother
+
+16-hseon (HSE)
+17-hserdy - just and information flag - dont bother
+
+24-pllon
+25-pllrdy - just and information flag - dont bother
+
+
+
+RCC->CFGR  -CHOOSE WHICH ONE OF THEM SOHULD RUN PROCESSOR/ DIVIDERS ETC ONLY FOR AHB,APB1 HSI/HSE:
+
+(first two bits)
+00-hsi
+01-hse
+10-ppl
+11-not alloweds
+
+
+(4-15 bits bus prescalers (dividers))
+- Bits 4-7   (HPRE) : AHB 
+- Bits 8-9          : Reserved (do not touch)
+- Bits 10-12 (PPRE1): APB1 
+- Bits 13-15 (PPRE2): APB2 
+0xx - clock is 100%
+100-2 times slower
+101-4 times slower
+110-8times slower
+111-16times slower 
+
+1U<<15 -> APB2 WILL BE 2 TIMES SLOWER
+
+
+Buses ahb,apb1,apb2 are internal pathways that distribute the main system clock to different groups of peripherals, because not all hardware modules can handle the CPU's maximum speed.
+ahb - fastest highway (168MHz) serving the core memory,apb2- for spi,uart,adc 84Mhz, apb1 - can,i2c 42MHz
+
+
+
+RCC->PLLCFGR -HERE U SET EVERYHING WHAT IS HAPPEINNING INSIDE PPL /dividers etc.
+RCC->PLLCFGR - BIT 22 0=HSI,1=HSE  ,   BIT 24 - ON/OFF PLL
+
+
+
+
+
+task2:
+
+Every pin is splliited into two bits: for example pin0 = 0,1 bit, pin 4 - 8,9bit
+
+MODER - what pin has to do? input or output or smth else:
+setting pin function:
+00-input
+01-output
+10-alternative
+11-analog
+
+OSPEEDR - what is the output edge speed:
+00-low
+01-medium
+10-high
+11-very high
+
+BSRR - on and off pins - we dont use there pairs 00,01 etc but instead we use number from pin. For example pin6 -> 6
+BSRR=(1U << 6) - turn on pin 6
+BSRR=(1U<<22) - turn off pin 6 - beacuse 6 + 16 = 22, the first half is to on, second to off
+
+PUPDR - turn off or turn on ressistor. Depends if pin is high on low voltage or high voltage:
+00 - no pull up, no resisst
+01-pull up  to 3.3V
+10-pull up to GND
+11 - reserved
+
+
