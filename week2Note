@@ -65,7 +65,7 @@ RCC->CFGR  -CHOOSE WHICH ONE OF THEM SOHULD RUN PROCESSOR/ DIVIDERS ETC ONLY FOR
 - Bits 8-9          : Reserved (do not touch)
 - Bits 10-12 (PPRE1): APB1 
 - Bits 13-15 (PPRE2): APB2 
-0xx - clock is 100%
+0xx - clock is 100% 
 100-2 times slower
 101-4 times slower
 110-8times slower
@@ -79,6 +79,34 @@ ahb - fastest highway (168MHz) serving the core memory,apb2- for spi,uart,adc 84
 
 
 
+
+RCC->AHB1ENR / APB1ENR / APB2ENR - Enable clock for peripherals on each bus (must set bit to 1 before using):
+
+* Rule: Each bit is a simple ON/OFF switch (1/0) for the internal hardware block itself (e.g., SPI2 engine), NOT specific physical pins yet.
+
+* To connect the module to physical pins: enable the GPIO port in AHB1ENR, set pin to Alternate Function (10) in GPIOx->MODER, and choose the function in GPIOx->AFR.
+
+
+1. RCC->AHB1ENR (Fastest bus - max 168 MHz):
+   - Bit 0-8: GPIOA - GPIOI (ports)
+   - Bit 21: DMA1
+   - Bit 22: DMA2
+
+2. RCC->APB1ENR (Slow peripheral bus - max 42 MHz):
+   - Bit 0-5: TIM2 - TIM7 (basic timers)
+   - Bit 14-15: SPI2, SPI3
+   - Bit 17-20: USART2 - UART5
+   - Bit 21-23: I2C1 - I2C3
+   - Bit 25-26: CAN1, CAN2
+   - Bit 29: DAC
+
+3. RCC->APB2ENR (Fast peripheral bus - max 84 MHz):
+   - Bit 0-1: TIM1, TIM8 (advanced timers)
+   - Bit 4-5: USART1, USART6
+   - Bit 8-10: ADC1 - ADC3
+   - Bit 12: SPI1
+   - Bit 14: SYSCFG (needed for EXTI external interrupts)
+
 RCC->PLLCFGR -HERE U SET EVERYHING WHAT IS HAPPEINNING INSIDE PPL /dividers etc.
 RCC->PLLCFGR - BIT 22 0=HSI,1=HSE  ,   BIT 24 - ON/OFF PLL
 
@@ -87,6 +115,18 @@ RCC->PLLCFGR - BIT 22 0=HSI,1=HSE  ,   BIT 24 - ON/OFF PLL
 
 
 task2:
+
+RCC->AHB1ENR - Enable clock for AHB1 peripherals (must be enabled before configuring them):
+- Bit 0: GPIOA
+- Bit 1: GPIOB
+- Bit 2: GPIOC
+- Bit 3: GPIOD
+- Bit 4: GPIOE
+- Bit 21: DMA1
+- Bit 22: DMA2
+
+Example: RCC->AHB1ENR |= (1U << 1); // Turns on clock for GPIOB
+
 
 Every pin is splliited into two bits: for example pin0 = 0,1 bit, pin 4 - 8,9bit
 
