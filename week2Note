@@ -15,9 +15,9 @@ Controler of interupts : NVIC:
 
 stm32 - 32 bits first bit - is connected to first pin on stm32
 when there is more than 32 pins  then -> for example 405 the producnet splitted it into 3 parts GPIOA,GPIOB,GPIOC so the first bit in GPIOA -> PA0
-
-
 task1:
+
+
 the stm32 works synchronized with to the clock
 faster clock frequency - faster instruction procesing
 
@@ -108,7 +108,8 @@ RCC->AHB1ENR / APB1ENR / APB2ENR - Enable clock for peripherals on each bus (mus
    - Bit 14: SYSCFG (needed for EXTI external interrupts)
 
 RCC->PLLCFGR -HERE U SET EVERYHING WHAT IS HAPPEINNING INSIDE PPL /dividers etc.
-RCC->PLLCFGR - BIT 22 0=HSI,1=HSE  ,   BIT 24 - ON/OFF PLL
+RCC->PLLCFGR - bit 22 (0-hsi,1-hse)
+RCC->cr - BIT 24 - ON/OFF PLL
 
 
 
