@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizlet — Ucz się</title>
+    <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-logo">Q</span>
+                <span>Quizlet</span>
+            </a>
+            <nav aria-label="Główna nawigacja">
+                <ol class="nav-list">
+                    <li><a class="nav-link" href="index.html">Start</a></li>
+                    <li><a class="nav-link" href="fiszki.html">Fiszki</a></li>
+                    <li><a class="nav-link active" href="ucz.html">Ucz się</a></li>
+                    <li><a class="nav-link" href="baza.html">Baza</a></li>
+                </ol>
+            </nav>
+            <div class="nav-right">
+                <span class="nav-badge" id="nav-card-count">Ładowanie...</span>
+                <button type="button" class="icon-btn" id="theme-toggle" title="Zmień motyw">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-main">
+        <div class="learn-shell">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Ucz się</h1>
+                    <p class="page-subtitle">Ucz się w krótkich rundach — błędne odpowiedzi wrócą, dopóki ich nie opanujesz.</p>
+                </div>
+                <div class="pill-group" role="group" aria-label="Tryb pytań">
+                    <button type="button" class="pill-btn active" data-mode="mixed">Mieszany</button>
+                    <button type="button" class="pill-btn" data-mode="mc">Test ABCD</button>
+                    <button type="button" class="pill-btn" data-mode="written">Pisemny</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <select class="select-field" id="filter-select" style="width:auto; padding:7px 12px; font-size:0.86rem;">
+                        <option value="all">Wszystkie fiszki</option>
+                        <option value="unmastered">Tylko nieopanowane</option>
+                        <option value="starred">Tylko z gwiazdką ★</option>
+                    </select>
+                    <select class="select-field" id="round-size-select" style="width:auto; padding:7px 12px; font-size:0.86rem;">
+                        <option value="7">Runda: 7 pytań</option>
+                        <option value="12">Runda: 12 pytań</option>
+                        <option value="20">Runda: 20 pytań</option>
+                        <option value="all">Cały zestaw</option>
+                    </select>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-direction">🎯 Pytaj o: Pojęcie</button>
+                </div>
+                <div class="toolbar-group">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-new-round">↺ Nowa runda</button>
+                </div>
+            </div>
+
+            <div id="learn-active">
+                <div class="session-meta">
+                    <span id="round-label">Runda 1 • Pytanie 1 / 7</span>
+                    <span id="streak-label">Poprawne w rundzie: 0</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="learn-progress"></div>
+                </div>
+
+                <section class="question-card" id="question-card">
+                    <div class="question-meta">
+                        <span class="question-type-badge" id="q-type-badge">Wybór wielokrotny</span>
+                        <button type="button" class="star-btn" id="q-star-btn" title="Gwiazdka">☆</button>
+                    </div>
+
+                    <p class="question-prompt" id="q-prompt"></p>
+
+                    <div id="mc-area" class="options-grid"></div>
+
+                    <form id="written-area" class="written-form" hidden>
+                        <input
+                            type="text"
+                            id="written-input"
+                            class="input-field"
+                            placeholder="Wpisz swoją odpowiedź..."
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                        <div class="written-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-dont-know">Nie wiem</button>
+                            <button type="submit" class="btn btn-primary" id="btn-submit-written">Sprawdź (Enter)</button>
+                        </div>
+                    </form>
+
+                    <div id="feedback-area" class="feedback-banner" hidden>
+                        <div class="feedback-title" id="feedback-title"></div>
+                        <div class="feedback-answer" id="feedback-answer"></div>
+                        <div class="feedback-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-override" hidden>
+                                ✓ Zalicz jako poprawne
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-continue">
+                                Dalej (Enter) →
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="shortcuts-bar">
+                    <span><kbd class="kbd">1</kbd>–<kbd class="kbd">4</kbd> Wybierz odpowiedź (ABCD)</span>
+                    <span><kbd class="kbd">Enter</kbd> Sprawdź / Dalej</span>
+                </div>
+            </div>
+
+            <div id="learn-empty" class="empty-state" hidden>
+                <h2>Brak fiszek spełniających wybrany filtr</h2>
+                <p>Zmień filtr na „Wszystkie fiszki”, aby rozpocząć nową rundę nauki.</p>
+                <button type="button" class="btn btn-primary" id="btn-reset-filter">Pokaż wszystkie fiszki</button>
+            </div>
+
+            <div id="learn-summary" class="summary-card" hidden>
+                <h2 id="summary-heading">Runda ukończona! 🚀</h2>
+                <div class="summary-score" id="summary-score">100%</div>
+                <p class="page-subtitle" id="summary-desc"></p>
+
+                <div class="summary-actions">
+                    <button type="button" class="btn btn-primary" id="btn-next-round">Następna runda →</button>
+                    <button type="button" class="btn btn-secondary" id="btn-repeat-missed" hidden>Powtórz błędne</button>
+                    <a href="fiszki.html" class="btn btn-secondary">Przejdź do Fiszek</a>
+                </div>
+
+                <div id="missed-container" class="missed-list" hidden></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="default-data.js"></script>
+    <script src="app.js"></script>
+    <script>
+        (async function () {
+            QuizletApp.initTheme();
+            const allCards = await QuizletApp.loadCards();
+            QuizletApp.updateNavBadge(allCards.length);
+
+            let questionMode = 'mixed'; // 'mixed' | 'mc' | 'written'
+            let askFor = 'term';        // 'term' (show definition, answer term) | 'definition'
+            let filterMode = 'all';
+            let roundSize = '7';
+
+            let roundNumber = 0;
+            let roundQueue = [];        // { card, type: 'mc'|'written', retries: number }
+            let totalInitialInRound = 0;
+            let completedInRound = 0;
+            let firstTryCorrect = 0;
+            let missedCardsMap = new Map();
+            let currentItem = null;
+            let currentOptions = [];
+            let awaitingContinue = false;
+            let lastWasWrongWritten = false;
+            let seenPoolIds = new Set();
+
+            const learnActive = document.getElementById('learn-active');
+            const learnEmpty = document.getElementById('learn-empty');
+            const learnSummary = document.getElementById('learn-summary');
+            const roundLabel = document.getElementById('round-label');
+            const streakLabel = document.getElementById('streak-label');
+            const learnProgress = document.getElementById('learn-progress');
+            const qTypeBadge = document.getElementById('q-type-badge');
+            const qStarBtn = document.getElementById('q-star-btn');
+            const qPrompt = document.getElementById('q-prompt');
+            const mcArea = document.getElementById('mc-area');
+            const writtenArea = document.getElementById('written-area');
+            const writtenInput = document.getElementById('written-input');
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackAnswer = document.getElementById('feedback-answer');
+            const btnOverride = document.getElementById('btn-override');
+            const btnContinue = document.getElementById('btn-continue');
+
+            function getFilteredPool() {
+                if (filterMode === 'starred') {
+                    return allCards.filter((c) => QuizletApp.getCardState(c.id).starred);
+                }
+                if (filterMode === 'unmastered') {
+                    return allCards.filter((c) => QuizletApp.getCardState(c.id).status !== 'known');
+                }
+                return allCards.slice();
+            }
+
+            function chooseQuestionType(card) {
+                if (questionMode === 'mc') return 'mc';
+                if (questionMode === 'written') return 'written';
+                // Tryb mieszany (jak Quizlet): nowe / trudne -> ABCD, już w trakcie -> Pisemny (jeśli pytamy o pojęcie)
+                const st = QuizletApp.getCardState(card.id);
+                if (askFor === 'definition') return 'mc'; // długie definicje lepiej testować ABCD
+                return st.correct >= 1 ? 'written' : 'mc';
+            }
+
+            function startRound(explicitCards = null) {
+                const pool = explicitCards ? explicitCards.slice() : getFilteredPool();
+                if (pool.length === 0) {
+                    learnActive.hidden = true;
+                    learnSummary.hidden = true;
+                    learnEmpty.hidden = false;
+                    return;
+                }
+
+                let selected;
+                if (explicitCards) {
+                    selected = QuizletApp.shuffleArray(pool);
+                } else {
+                    // Preferuj karty jeszcze nie widziane w tej sesji
+                    let freshOnes = pool.filter((c) => !seenPoolIds.has(c.id));
+                    if (freshOnes.length === 0) {
+                        seenPoolIds.clear();
+                        freshOnes = pool.slice();
+                    }
+                    const shuffled = QuizletApp.shuffleArray(freshOnes);
+                    const limit = roundSize === 'all' ? shuffled.length : Math.min(Number(roundSize), shuffled.length);
+                    selected = shuffled.slice(0, limit);
+                    selected.forEach((c) => seenPoolIds.add(c.id));
+                }
+
+                roundNumber++;
+                roundQueue = selected.map((card) => ({
+                    card,
+                    type: chooseQuestionType(card),
+                    retries: 0
+                }));
+                totalInitialInRound = roundQueue.length;
+                completedInRound = 0;
+                firstTryCorrect = 0;
+                missedCardsMap = new Map();
+
+                learnEmpty.hidden = true;
+                learnSummary.hidden = true;
+                learnActive.hidden = false;
+
+                loadNextQuestion();
+            }
+
+            function getExpectedAnswer(card) {
+                return askFor === 'term' ? card.term : card.definition;
+            }
+
+            function getPromptText(card) {
+                return askFor === 'term' ? card.definition : card.term;
+            }
+
+            function buildMcOptions(card) {
+                const distractors = QuizletApp.shuffleArray(
+                    allCards.filter((c) => c.id !== card.id)
+                ).slice(0, 3);
+                return QuizletApp.shuffleArray([card, ...distractors]);
+            }
+
+            function loadNextQuestion() {
+                awaitingContinue = false;
+                lastWasWrongWritten = false;
+                feedbackArea.hidden = true;
+                btnOverride.hidden = true;
+
+                if (roundQueue.length === 0) {
+                    showSummary();
+                    return;
+                }
+
+                currentItem = roundQueue.shift();
+                const card = currentItem.card;
+                const st = QuizletApp.getCardState(card.id);
+
+                roundLabel.textContent = `Runda ${roundNumber} • Opanowano w rundzie: ${completedInRound} / ${totalInitialInRound}`;
+                streakLabel.textContent = `Pozostało pytań: ${roundQueue.length + 1}`;
+                learnProgress.style.width = `${Math.round((completedInRound / totalInitialInRound) * 100)}%`;
+
+                qStarBtn.textContent = st.starred ? '★' : '☆';
+                qStarBtn.classList.toggle('starred', st.starred);
+
+                const retryTag = currentItem.retries > 0 ? ' • Powtórka' : '';
+                qTypeBadge.textContent =
+                    (currentItem.type === 'mc' ? 'Wybór wielokrotny (ABCD)' : 'Odpowiedź pisemna') + retryTag;
+
+                qPrompt.textContent = getPromptText(card);
+
+                if (currentItem.type === 'mc') {
+                    mcArea.hidden = false;
+                    writtenArea.hidden = true;
+                    currentOptions = buildMcOptions(card);
+                    mcArea.innerHTML = currentOptions.map((opt, idx) => `
+                        <button type="button" class="option-btn" data-opt-index="${idx}">
+                            <span class="option-key">${idx + 1}</span>
+                            <span>${QuizletApp.escapeHtml(getExpectedAnswer(opt))}</span>
+                        </button>
+                    `).join('');
+
+                    mcArea.querySelectorAll('.option-btn').forEach((btn) => {
+                        btn.addEventListener('click', () => handleMcAnswer(Number(btn.dataset.optIndex)));
+                    });
+                } else {
+                    mcArea.hidden = true;
+                    writtenArea.hidden = false;
+                    writtenInput.value = '';
+                    writtenInput.disabled = false;
+                    writtenInput.placeholder = askFor === 'term' ? 'Wpisz pojęcie...' : 'Wpisz definicję...';
+                    document.getElementById('btn-submit-written').disabled = false;
+                    document.getElementById('btn-dont-know').disabled = false;
+                    setTimeout(() => writtenInput.focus(), 20);
+                }
+            }
+
+            function finishQuestion(isCorrect, userText = null) {
+                awaitingContinue = true;
+                const card = currentItem.card;
+
+                QuizletApp.recordAnswer(card.id, isCorrect);
+
+                if (isCorrect) {
+                    completedInRound++;
+                    if (currentItem.retries === 0) firstTryCorrect++;
+                    feedbackArea.className = 'feedback-banner correct';
+                    feedbackTitle.textContent = '✓ Świetnie! Poprawna odpowiedź';
+                    feedbackAnswer.innerHTML = `<strong>${QuizletApp.escapeHtml(card.term)}</strong> — ${QuizletApp.escapeHtml(card.definition)}`;
+                    btnOverride.hidden = true;
+                } else {
+                    missedCardsMap.set(card.id, card);
+                    // Wróć z tym pytaniem za 2 pozycje w kolejce
+                    const reinsertAt = Math.min(2, roundQueue.length);
+                    roundQueue.splice(reinsertAt, 0, {
+                        card,
+                        type: currentItem.type,
+                        retries: currentItem.retries + 1
+                    });
+
+                    feedbackArea.className = 'feedback-banner wrong';
+                    feedbackTitle.textContent = userText === '' ? 'Pominięto — zapamiętaj poprawną odpowiedź' : '✕ Nie do końca — to pytanie wróci za chwilę';
+                    feedbackAnswer.innerHTML =
+                        (userText ? `Twoja odpowiedź: <em>${QuizletApp.escapeHtml(userText)}</em><br>` : '') +
+                        `Poprawna odpowiedź: <strong>${QuizletApp.escapeHtml(getExpectedAnswer(card))}</strong>`;
+
+                    btnOverride.hidden = !lastWasWrongWritten;
+                }
+
+                learnProgress.style.width = `${Math.round((completedInRound / totalInitialInRound) * 100)}%`;
+                feedbackArea.hidden = false;
+            }
+
+            function handleMcAnswer(optIndex) {
+                if (awaitingContinue) return;
+                const chosen = currentOptions[optIndex];
+                if (!chosen) return;
+                const isCorrect = chosen.id === currentItem.card.id;
+
+                mcArea.querySelectorAll('.option-btn').forEach((btn, idx) => {
+                    btn.disabled = true;
+                    const opt = currentOptions[idx];
+                    if (opt.id === currentItem.card.id) {
+                        btn.classList.add('correct');
+                    } else if (idx === optIndex && !isCorrect) {
+                        btn.classList.add('wrong');
+                    }
+                });
+
+                lastWasWrongWritten = false;
+                finishQuestion(isCorrect);
+            }
+
+            function handleWrittenSubmit(e) {
+                e.preventDefault();
+                if (awaitingContinue) {
+                    loadNextQuestion();
+                    return;
+                }
+                const value = writtenInput.value.trim();
+                const expected = getExpectedAnswer(currentItem.card);
+                const isCorrect = QuizletApp.isAnswerMatch(value, expected);
+
+                writtenInput.disabled = true;
+                document.getElementById('btn-submit-written').disabled = true;
+                document.getElementById('btn-dont-know').disabled = true;
+
+                lastWasWrongWritten = !isCorrect && value.length > 0;
+                finishQuestion(isCorrect, value);
+            }
+
+            function handleOverride() {
+                if (!lastWasWrongWritten) return;
+                const card = currentItem.card;
+                // Usuń ponowne wstawienie z kolejki
+                const idx = roundQueue.findIndex((item) => item.card.id === card.id);
+                if (idx !== -1) roundQueue.splice(idx, 1);
+
+                missedCardsMap.delete(card.id);
+                QuizletApp.recordAnswer(card.id, true);
+                completedInRound++;
+                if (currentItem.retries === 0) firstTryCorrect++;
+
+                QuizletApp.showToast('Zaliczono jako poprawną odpowiedź ✓', 'success');
+                loadNextQuestion();
+            }
+
+            function showSummary() {
+                learnActive.hidden = true;
+                learnEmpty.hidden = true;
+                learnSummary.hidden = false;
+
+                const pct = totalInitialInRound > 0 ? Math.round((firstTryCorrect / totalInitialInRound) * 100) : 100;
+                const summary = QuizletApp.getSummary(allCards);
+
+                document.getElementById('summary-heading').textContent = `Runda ${roundNumber} ukończona! 🚀`;
+                document.getElementById('summary-score').textContent = `${pct}%`;
+                document.getElementById('summary-desc').textContent =
+                    `Poprawnie za pierwszym razem: ${firstTryCorrect} z ${totalInitialInRound} • Ogółem opanowano: ${summary.known} / ${summary.total} (${summary.percent}%)`;
+
+                const missed = Array.from(missedCardsMap.values());
+                const repeatBtn = document.getElementById('btn-repeat-missed');
+                const missedContainer = document.getElementById('missed-container');
+
+                if (missed.length > 0) {
+                    repeatBtn.hidden = false;
+                    missedContainer.hidden = false;
+                    missedContainer.innerHTML =
+                        '<h3 style="margin:0 0 6px;">Pojęcia, które sprawiły trudność w tej rundzie:</h3>' +
+                        missed.map((c) => `
+                            <div class="preview-row">
+                                <div class="preview-term">${QuizletApp.escapeHtml(c.term)}</div>
+                                <div class="preview-def">${QuizletApp.escapeHtml(c.definition)}</div>
+                                <div><span class="badge badge-learning">Do powtórki</span></div>
+                            </div>
+                        `).join('');
+                } else {
+                    repeatBtn.hidden = true;
+                    missedContainer.hidden = true;
+                }
+            }
+
+            /* ---------------- Zdarzenia UI ---------------- */
+
+            writtenArea.addEventListener('submit', handleWrittenSubmit);
+            document.getElementById('btn-dont-know').addEventListener('click', () => {
+                if (awaitingContinue) return;
+                writtenInput.disabled = true;
+                document.getElementById('btn-submit-written').disabled = true;
+                document.getElementById('btn-dont-know').disabled = true;
+                lastWasWrongWritten = false;
+                finishQuestion(false, '');
+            });
+
+            btnOverride.addEventListener('click', handleOverride);
+            btnContinue.addEventListener('click', loadNextQuestion);
+
+            qStarBtn.addEventListener('click', () => {
+                if (!currentItem) return;
+                const starred = QuizletApp.toggleStar(currentItem.card.id);
+                qStarBtn.textContent = starred ? '★' : '☆';
+                qStarBtn.classList.toggle('starred', starred);
+                QuizletApp.showToast(starred ? 'Dodano gwiazdkę ★' : 'Usunięto gwiazdkę', 'info');
+            });
+
+            document.querySelectorAll('[data-mode]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    questionMode = btn.dataset.mode;
+                    document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+                    startRound();
+                });
+            });
+
+            document.getElementById('filter-select').addEventListener('change', (e) => {
+                filterMode = e.target.value;
+                seenPoolIds.clear();
+                startRound();
+            });
+
+            document.getElementById('round-size-select').addEventListener('change', (e) => {
+                roundSize = e.target.value;
+                startRound();
+            });
+
+            document.getElementById('btn-direction').addEventListener('click', (e) => {
+                askFor = askFor === 'term' ? 'definition' : 'term';
+                e.currentTarget.textContent = askFor === 'term' ? '🎯 Pytaj o: Pojęcie' : '🎯 Pytaj o: Definicję';
+                e.currentTarget.classList.toggle('active-toggle', askFor === 'definition');
+                startRound();
+            });
+
+            document.getElementById('btn-new-round').addEventListener('click', () => startRound());
+            document.getElementById('btn-next-round').addEventListener('click', () => startRound());
+            document.getElementById('btn-repeat-missed').addEventListener('click', () => {
+                startRound(Array.from(missedCardsMap.values()));
+            });
+            document.getElementById('btn-reset-filter').addEventListener('click', () => {
+                filterMode = 'all';
+                document.getElementById('filter-select').value = 'all';
+                seenPoolIds.clear();
+                startRound();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (learnActive.hidden) return;
+                const inInput = document.activeElement === writtenInput;
+
+                if (awaitingContinue && e.key === 'Enter') {
+                    e.preventDefault();
+                    loadNextQuestion();
+                    return;
+                }
+
+                if (!awaitingContinue && !inInput && currentItem && currentItem.type === 'mc') {
+                    const num = Number(e.key);
+                    if (num >= 1 && num <= 4) {
+                        e.preventDefault();
+                        handleMcAnswer(num - 1);
+                    }
+                }
+            });
+
+            startRound();
+        })();
+    </script>
+</body>
+</html>

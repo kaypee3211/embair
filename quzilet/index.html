@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizlet — Start</title>
+    <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-logo">Q</span>
+                <span>Quizlet</span>
+            </a>
+            <nav aria-label="Główna nawigacja">
+                <ol class="nav-list">
+                    <li><a class="nav-link active" href="index.html">Start</a></li>
+                    <li><a class="nav-link" href="fiszki.html">Fiszki</a></li>
+                    <li><a class="nav-link" href="ucz.html">Ucz się</a></li>
+                    <li><a class="nav-link" href="baza.html">Baza</a></li>
+                </ol>
+            </nav>
+            <div class="nav-right">
+                <span class="nav-badge" id="nav-card-count">Ładowanie...</span>
+                <button type="button" class="icon-btn" id="theme-toggle" title="Zmień motyw">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-main">
+        <section class="hero-card">
+            <div class="hero-top">
+                <div>
+                    <span class="source-pill" id="source-pill">📄 Źródło: quzilet.txt</span>
+                    <h1 class="page-title">Zestaw: Embedded C &amp; STM32</h1>
+                    <p class="page-subtitle">Wybierz tryb nauki z nawigacji lub poniżej — postęp i gwiazdki zapisują się automatycznie.</p>
+                </div>
+                <div class="toolbar-group">
+                    <a href="fiszki.html" class="btn btn-primary">Rozpocznij fiszki →</a>
+                    <a href="ucz.html" class="btn btn-secondary">Tryb Ucz się</a>
+                </div>
+            </div>
+
+            <div class="session-meta">
+                <span>Postęp opanowania zestawu</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-label">Wszystkich fiszek</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value stat-known" id="stat-known">0</div>
+                    <div class="stat-label">Opanowane</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value stat-learning" id="stat-learning">0</div>
+                    <div class="stat-label">W trakcie nauki</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value stat-starred" id="stat-starred">0</div>
+                    <div class="stat-label">Z gwiazdką ★</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mode-grid" aria-label="Tryby nauki">
+            <a href="fiszki.html" class="mode-card">
+                <div class="mode-icon">🃏</div>
+                <h2>Fiszki</h2>
+                <p>Interaktywne karty 3D z obracaniem, mieszaniem, filtrowaniem gwiazdek oraz oceną „Umiem / Jeszcze się uczę”.</p>
+                <span class="mode-cta">Otwórz fiszki →</span>
+            </a>
+
+            <a href="ucz.html" class="mode-card">
+                <div class="mode-icon">🧠</div>
+                <h2>Ucz się</h2>
+                <p>Inteligentne rundy nauki w stylu Quizlet: pytania ABCD, wpisywanie odpowiedzi i powtarzanie błędnych haseł.</p>
+                <span class="mode-cta">Uruchom tryb Ucz się →</span>
+            </a>
+
+            <a href="baza.html" class="mode-card">
+                <div class="mode-icon">📚</div>
+                <h2>Baza</h2>
+                <p>Przeglądaj, wyszukuj, edytuj i dodawaj fiszki oraz importuj/eksportuj pliki <code>.txt</code> oddzielone tabulatorem.</p>
+                <span class="mode-cta">Zarządzaj bazą →</span>
+            </a>
+        </section>
+
+        <section>
+            <div class="section-heading">
+                <h3>Podgląd pojęć w zestawie</h3>
+                <a href="baza.html" class="btn btn-secondary btn-sm">Zobacz całą bazę →</a>
+            </div>
+            <div class="preview-list" id="preview-list"></div>
+        </section>
+    </main>
+
+    <script src="default-data.js"></script>
+    <script src="app.js"></script>
+    <script>
+        (async function () {
+            QuizletApp.initTheme();
+            const cards = await QuizletApp.loadCards();
+            QuizletApp.updateNavBadge(cards.length);
+
+            const summary = QuizletApp.getSummary(cards);
+            document.getElementById('source-pill').textContent = '📄 Źródło: ' + QuizletApp.getDataSourceLabel();
+            document.getElementById('stat-total').textContent = summary.total;
+            document.getElementById('stat-known').textContent = summary.known;
+            document.getElementById('stat-learning').textContent = summary.learning;
+            document.getElementById('stat-starred').textContent = summary.starred;
+            document.getElementById('progress-percent').textContent = summary.percent + '%';
+            document.getElementById('progress-fill').style.width = summary.percent + '%';
+
+            const previewContainer = document.getElementById('preview-list');
+            const sample = cards.slice(0, 8);
+            previewContainer.innerHTML = sample.map((card) => {
+                const st = QuizletApp.getCardState(card.id);
+                const statusBadge = st.status === 'known'
+                    ? '<span class="badge badge-known">Opanowane</span>'
+                    : st.status === 'learning'
+                        ? '<span class="badge badge-learning">W trakcie</span>'
+                        : '<span class="badge badge-new">Nowe</span>';
+                return `
+                    <div class="preview-row">
+                        <div class="preview-term">${QuizletApp.escapeHtml(card.term)}</div>
+                        <div class="preview-def">${QuizletApp.escapeHtml(card.definition)}</div>
+                        <div>${statusBadge}</div>
+                    </div>
+                `;
+            }).join('');
+        })();
+    </script>
+</body>
+</html>

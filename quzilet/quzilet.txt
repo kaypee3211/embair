@@ -1,0 +1,57 @@
+Pamięć Flash	nieulotna (trzyma dane po odcięciu zasilania), większa niż RAM, ale zapis do niej wymaga specjalnych procedur (kasowania sektorów)
+.text	sekcja we Flash; przechowuje skompilowane instrukcje maszynowe programu (np. main(), obsługę przerwań, sterowniki peryferiów)
+.rodata	sekcja we Flash; przechowuje dane, które się nie zmieniają (const, komunikaty tekstowe)
+Pamięć RAM	ulotna (znika po odcięciu zasilania), dużo mniejsza niż Flash, ale pozwala na szybki odczyt i dowolny zapis podczas działania programu
+.data	zmienne globalne i static zainicjalizowane (niezerowe); ich wartości początkowe siedzą we Flash, a przed main() kod startowy kopiuje je do RAM
+.bss	zmienne globalne i static wyzerowane (lub niezainicjalizowane); kod startowy zeruje cały obszar .bss w RAM na starcie programu przed main()
+Stack (stos)	obszar w RAM z automatycznym zarządzaniem pamięcią, szybki i przewidywalny; zmienna żyje tylko do końca funkcji lub bloku
+Heap (sterta)	obszar w RAM na dynamiczną alokację pamięci (malloc() / free()), gdy z góry nie wiadomo, ile pamięci będzie potrzebne ani jak długo dane mają żyć
+volatile	mówi kompilatorowi, żeby nie optymalizował (nie buforował w rejestrze/cache) zmiennej i zawsze czytał/zapisywał ją prosto z pamięci, bo może zmienić ją coś spoza bieżącego kodu (sprzęt, przerwanie, inny wątek)
+static (przed funkcją lub zmienną globalną)	ogranicza widoczność tylko do jednego pliku .c (nie da się jej użyć z innego pliku)
+static (wewnątrz funkcji)	trafia do pamięci statycznej (.data lub .bss), tworzona raz przed startem; pamięta swoją wartość między wywołaniami funkcji aż do resetu lub wyłączenia zasilania
+Zwykła zmienna lokalna	tworzona na stosie (stack) przy każdym wejściu do funkcji i ginie po wyjściu; nie pamięta ostatniej wartości
+OSC_IN i OSC_OUT	piny mikrokontrolera, do których podłącza się zewnętrzny rezonator kwarcowy (generuje bardzo stabilny sygnał zegarowy dla całego układu)
+CMSIS	warstwa plików nagłówkowych w języku C dająca bezpośredni dostęp do rejestrów sprzętowych mikrokontrolera
+HAL	gotowa biblioteka wysokiego poziomu od ST; w CubeMX można graficznie skonfigurować piny i peryferia, a narzędzie samo wygeneruje kod
+NVIC	kontroler przerwań w STM32 — zarządza tym, które przerwanie i z jakim priorytetem ma się wykonać
+Interrupts (przerwania)	mechanizm pozwalający przerwać aktualnie wykonywany kod, gdy pojawi się ważniejsze zdarzenie, a po jego obsłużeniu wrócić w to samo miejsce
+Nesting (zagnieżdżanie przerwań)	przerwanie o wyższym priorytecie może przerwać obecnie działające przerwanie, a po zakończeniu program wraca do poprzedniego zadania
+Priority (priorytet przerwania)	każde przerwanie ma swój priorytet; im niższa liczba, tym wyższy priorytet
+ISR	specjalna, krótka funkcja, która wykonuje się automatycznie w momencie wystąpienia przerwania
+Vector table (tablica wektorów)	lista w pamięci z dokładnymi adresami wszystkich funkcji ISR, dzięki czemu CPU wie, gdzie dokładnie skoczyć po przerwaniu
+Porty GPIO w STM32	piny podzielone są na porty (maks. 16 pinów na port, np. GPIOA, GPIOB, GPIOC), bo przy większej liczbie pinów nie zmieściłyby się w jednym rejestrze 32-bitowym (np. pierwszy pin w GPIOA to PA0)
+Zegar w STM32	mikrokontroler działa synchronicznie z zegarem; im wyższa częstotliwość zegara, tym szybsze wykonywanie instrukcji
+HSI (High Speed Internal)	wewnętrzny zegar 16 MHz (STM32F4), mało dokładny i wrażliwy na temperaturę; gotowy od razu po resecie (domyślny SYSCLK), może być źródłem dla PLL
+HSE (High Speed External)	zewnętrzny rezonator kwarcowy (4–26 MHz), bardzo dokładny i stabilny
+LSE (Low Speed External)	zewnętrzny kwarc 32,768 kHz, używany do obsługi RTC przy niskim poborze mocy
+LSI (Low Speed Internal)	wewnętrzny zegar 32 kHz, używany do obsługi RTC oraz IWDG (watchdoga)
+PLL (Phase-Locked Loop)	pętla, która bierze sygnał (np. 8 MHz z kwarcu HSE albo HSI) i przyspiesza go do docelowej częstotliwości (np. 168 MHz w STM32F4)
+RTC (Real Time Clock)	wbudowany w STM32 zegar czasu rzeczywistego — odmierza czas i datę, może działać na niskim poborze mocy / baterii
+RCC (Reset and Clock Control)	„mózg” zegarów i resetu w STM32 — odpowiada za włączanie źródeł zegara, dzielniki i taktowanie peryferiów
+Clock tree (drzewo zegarów)	droga sygnału zegara: 1. HSI lub HSE -> 2. PLL -> 3. Prescalery (dzielniki dla bloków) -> 4. Włączenie zegara w rejestrze peryferium (np. RCC->AHB1ENR)
+RCC->CR	rejestr do WŁĄCZANIA zegarów: bit 0 HSION (1 HSIRDY), bit 16 HSEON (17 HSERDY), bit 24 PLLON (25 PLLRDY); bity RDY to flagi gotowości
+RCC->CFGR (bity 0–1, SW)	wybór zegara procesora (SYSCLK) spośród już włączonych w CR: 00 = HSI, 01 = HSE, 10 = PLL, 11 = niedozwolone (potwierdzenie przełączenia w bitach 2–3 SWS)
+Kolejność: RCC->CR vs RCC->CFGR	najpierw w CR włączasz wybrany zegar i czekasz na flagę RDY, a dopiero potem w CFGR (bity 0–1) przełączasz na niego procesor (SYSCLK)
+RCC->CFGR (bity 4–15) — prescalery	dzielniki magistral: bity 4–7 HPRE (AHB), bity 8–9 zarezerwowane (nie ruszać), bity 10–12 PPRE1 (APB1), bity 13–15 PPRE2 (APB2)
+Dzielniki APB1/APB2 w RCC->CFGR	0xx = 100% zegara, 100 = /2, 101 = /4, 110 = /8, 111 = /16 (np. na czystym rejestrze 1U << 15 daje 100 i spowalnia APB2 2 razy)
+Magistrale AHB, APB1, APB2	wewnętrzne „autostrady” rozprowadzające zegar, bo nie każde peryferium wytrzyma max CPU: AHB (168 MHz — rdzeń, pamięć), APB2 (84 MHz — SPI1, USART1/6, ADC), APB1 (42 MHz — CAN, I2C, TIM2–7)
+RCC->AHB1ENR / APB1ENR / APB2ENR	włączniki zegara (1 = ON, 0 = OFF) dla peryferiów na danej magistrali — trzeba ustawić przed ich konfiguracją; włączają sam blok sprzętowy w środku MCU, jeszcze nie fizyczne piny
+Podłączanie peryferium do fizycznych pinów	1. włącz zegar portu GPIO w AHB1ENR -> 2. ustaw pin jako Alternate Function (10) w GPIOx->MODER -> 3. wybierz właściwą funkcję w GPIOx->AFR
+RCC->AHB1ENR (max 168 MHz)	najszybsza magistrala: bit 0 GPIOA, bit 1 GPIOB, bit 2 GPIOC, bit 3 GPIOD, bit 4 GPIOE (bity 0–8 to GPIOA–GPIOI), bit 21 DMA1, bit 22 DMA2; np. RCC->AHB1ENR |= (1U << 2) włącza GPIOC
+RCC->APB1ENR (max 42 MHz)	wolniejsza magistrala: bity 0–5 TIM2–TIM7 (TIM2–5 ogólne, TIM6–7 podstawowe), 14–15 SPI2/3, 17–20 USART2–UART5, 21–23 I2C1–3, 25–26 CAN1/2, 29 DAC
+RCC->APB2ENR (max 84 MHz)	szybsza magistrala peryferiów: bity 0–1 TIM1/TIM8 (zaawansowane), 4–5 USART1/6, 8–10 ADC1–3, 12 SPI1, 14 SYSCFG (potrzebne do przerwań EXTI)
+RCC->PLLCFGR	konfiguracja wszystkiego wewnątrz PLL (dzielniki itp.); bit 22 wybiera źródło (0 = HSI, 1 = HSE); ustawiasz ZANIM włączysz PLL bitem 24 w RCC->CR
+Mapowanie pinów w rejestrach 2-bitowych	w MODER, OSPEEDR i PUPDR każdy pin zajmuje 2 bity obok siebie: pin 0 to bity 0–1, pin 4 to bity 8–9 (pozycja = 2 * nr pinu)
+GPIOx->MODER	ustawia, co pin ma robić: 00 = Input (wejście), 01 = Output (wyjście), 10 = Alternate Function (peryferium), 11 = Analog
+GPIOx->OSPEEDR	ustawia szybkość narastania zbocza na wyjściu pinu: 00 = low, 01 = medium, 10 = high, 11 = very high
+GPIOx->BSRR	atomowe włączanie i wyłączanie pinów po ich numerze (pisz =, nie |=); pierwsza połowa (0–15) włącza, druga (16–31) wyłącza — dla pinu 6: BSRR = (1U << 6) włącza, BSRR = (1U << 22) wyłącza (6 + 16 = 22)
+GPIOx->PUPDR	włącza lub wyłącza wewnętrzny rezystor podciągający: 00 = brak rezystora, 01 = pull-up (do 3.3V), 10 = pull-down (do GND), 11 = zarezerwowane
+Włączanie zwykłego pinu jako wyjście (np. PC2)	1. włącz zegar portu w RCC->AHB1ENR (|= (1U << 2) dla GPIOC) -> 2. wyzeruj i ustaw Output (01) w GPIOC->MODER -> 3. ustaw stan wysoki w GPIOC->BSRR = (1U << 2)
+<< (przesunięcie bitowe w lewo)	przesuwa bity w lewo, żeby stworzyć maskę na konkretnej pozycji; np. 1U << 2 ustawia 1 na bicie 2 (binarnie 0100), a 3U << 4 daje 11 na bitach 4–5; U oznacza unsigned (bez znaku, bezpieczne przy bicie 31)
+|= (ustawianie bitów — OR)	włącza wybrane bity na 1 BEZ ruszania pozostałych bitów w rejestrze; używa się np. do włączania zegara (RCC->AHB1ENR |= (1U << 2) dla GPIOC) albo ustawiania trybu pinu po wyzerowaniu (GPIOC->MODER |= (1U << 4))
+&= ~() (zerowanie bitów — AND + NOT)	bezpiecznie czyści wybrane bity na 0 bez ruszania reszty rejestru; używa się do wyłączania opcji lub przed wpisaniem nowej wartości w pole wielobitowe — np. GPIOC->MODER &= ~(3U << 4) zeruje bity 4–5 (pin 2)
+~ (negacja bitowa — NOT)	odwraca wszystkie bity (0 -> 1, 1 -> 0); używana głównie z &= do robienia maski zerującej — np. ~(1U << 2) to same jedynki i jedno 0 na bicie 2
+& (sprawdzanie bitu — AND)	sprawdza, czy dany bit w rejestrze ma wartość 1; używa się w pętlach czekających na flagi (np. while (!(RCC->CR & (1U << 17))) czeka na HSERDY) oraz do czytania stanu przycisku z GPIOx->IDR
+^= (przełączanie bitu — XOR)	odwraca wybrany bit (0 -> 1 lub 1 -> 0) bez ruszania reszty rejestru; używa się np. do migania diodą LED: GPIOA->ODR ^= (1U << 5)
+Dlaczego 3U w maskach MODER / OSPEEDR / PUPDR?	bo 3 w systemie binarnym to 11 (dwa bity naraz), więc ~(3U << (2 * nr_pinu)) czyści oba bity danego pinu jednocześnie przed wpisaniem nowej wartości (00, 01, 10 lub 11)
+Kiedy = zamiast |= (np. GPIOx->BSRR)?	|= robi odczyt-modyfikacja-zapis (może być przerwane przez ISR); w BSRR zapis 0 nic nie zmienia, więc pisze się samo = (np. BSRR = (1U << 6)), co jest atomowe i szybsze

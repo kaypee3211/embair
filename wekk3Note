@@ -1,0 +1,29 @@
+1.Why we dont use Polling loop (sending byte for byte):
+    With standard UART speed the CPU would only work on this data transfer instead of others. The consequence of that would be delays in data for example flight controler which would cause the instability in flight.
+
+
+2.What is DMA?
+    1. DMA is special method inside stm32 which copy data from peripherals (UART OR SPI) witohut using CPU.
+
+    2. When to use DMA?
+    Dma comes in handy while talking about sending many types of data or constantyl sending data. It also should be considered when     u dont want CPU to be busy with other tasks.
+
+    3.to control dma the proccesor must:
+    -know is it read/write operation
+    -address of the I/O device
+    -address of memory
+    -size of the block to transfer
+
+
+    4. types of work:
+    -normal mode: transfer defined block of data once then stops
+    -circular mode: automatically restart from the beginning of the buffer after finighisn (good for constant data)
+
+    5.CPU knows when DMA stopped based on interrupts. DMA sends an interrupt to CPU when its finished so CPU can proccess the data 
+
+    6.DMA in code:
+
+
+3. CRC (Cyclic Redundancy Check):
+    In air the magnetic and radio pollutions can diverse bytes on wires. Every part in electronicts should have adder on begginnign and end of the frame. Stm32 has built up CRC and if the beginning is different than end the stm32 increase the erros counter.
+    

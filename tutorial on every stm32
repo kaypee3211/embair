@@ -1,0 +1,69 @@
+1.TURN ON CLOCKS
+RCC->CR:
+0-hsion (HSI)
+1-hsirdy - just and information flag - dont bother
+
+16-hseon (HSE)
+17-hserdy - just and information flag - dont bother
+
+24-pllon
+25-pllrdy - just and information flag - dont bother
+
+2.CHOOSE WHICH CLOCK WILL BE DEFAULT
+RCC->CFGR:
+(first two bits)
+00-hsi
+01-hse
+10-ppl (first u configuratte (point5) -> then turn on)
+11-not alloweds
+
+
+3.CHOOSE SPEED OF BUSES
+RCC->CFGR:
+- Bits 4-7   (HPRE) : AHB 
+- Bits 8-9          : Reserved (do not touch)
+- Bits 10-12 (PPRE1): APB1 
+- Bits 13-15 (PPRE2): APB2 
+
+4.Enable bus lines:
+RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+RCC->AHB1ENR |= RCC_AHB1ENR_DMA1EN;
+RCC->AHB1ENR |= RCC_AHB1ENR_DMA2EN;
+
+RCC->AHB1ENR - Enable clock for AHB1 peripherals (must be enabled before configuring them):
+- Bit 0: GPIOA
+- Bit 1: GPIOB
+- Bit 2: GPIOC
+- Bit 3: GPIOD
+- Bit 4: GPIOE
+- Bit 21: DMA1
+- Bit 22: DMA2
+
+5.PPL LOOP
+RCC->PLLCFGR - bit 22 (0-hsi,1-hse)
+RCC->cr - BIT 24 - ON/OFF PLL
+
+6.tYPES
+
+MODER - what pin has to do? input or output or smth else:
+setting pin function:
+00-input
+01-output
+10-alternative
+11-analog
+
+OSPEEDR - what is the output edge speed:
+00-low
+01-medium
+10-high
+11-very high
+
+BSRR - on and off pins - we dont use there pairs 00,01 etc but instead we use number from pin. For example pin6 -> 6
+BSRR=(1U << 6) - turn on pin 6
+BSRR=(1U<<22) - turn off pin 6 - beacuse 6 + 16 = 22, the first half is to on, second to off
+
+PUPDR - turn off or turn on ressistor. Depends if pin is high on low voltage or high voltage:
+00 - no pull up, no resisst
+01-pull up  to 3.3V
+10-pull down to GND
+11 - reserved

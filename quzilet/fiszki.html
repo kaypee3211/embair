@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizlet — Fiszki</title>
+    <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-logo">Q</span>
+                <span>Quizlet</span>
+            </a>
+            <nav aria-label="Główna nawigacja">
+                <ol class="nav-list">
+                    <li><a class="nav-link" href="index.html">Start</a></li>
+                    <li><a class="nav-link active" href="fiszki.html">Fiszki</a></li>
+                    <li><a class="nav-link" href="ucz.html">Ucz się</a></li>
+                    <li><a class="nav-link" href="baza.html">Baza</a></li>
+                </ol>
+            </nav>
+            <div class="nav-right">
+                <span class="nav-badge" id="nav-card-count">Ładowanie...</span>
+                <button type="button" class="icon-btn" id="theme-toggle" title="Zmień motyw">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-main">
+        <div class="flashcards-shell">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Fiszki</h1>
+                    <p class="page-subtitle">Kliknij kartę lub wciśnij Spację, aby ją obrócić.</p>
+                </div>
+                <div class="pill-group" role="group" aria-label="Filtr fiszek">
+                    <button type="button" class="pill-btn active" data-filter="all">Wszystkie</button>
+                    <button type="button" class="pill-btn" data-filter="unmastered">Nieopanowane</button>
+                    <button type="button" class="pill-btn" data-filter="starred">Gwiazdki ★</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-shuffle">🔀 Mieszaj</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-swap">🔄 Przód: Pojęcie</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-restart">↺ Od początku</button>
+                </div>
+                <div class="session-counters">
+                    <span class="counter-pill counter-learning" id="session-learning">Do nauki: 0</span>
+                    <span class="counter-pill counter-known" id="session-known">Umiem: 0</span>
+                </div>
+            </div>
+
+            <div id="deck-view">
+                <div class="session-meta">
+                    <span id="card-counter">1 / 50</span>
+                    <span id="card-status-label">Nowa karta</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="deck-progress"></div>
+                </div>
+
+                <div class="card-stage">
+                    <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Obróć fiszkę">
+                        <div class="flashcard-face flashcard-front">
+                            <div class="face-top">
+                                <span class="face-label" id="front-label">Pojęcie</span>
+                                <button type="button" class="star-btn" id="star-front" title="Dodaj gwiazdkę (S)">☆</button>
+                            </div>
+                            <div class="face-body">
+                                <div class="face-text-term" id="front-text"></div>
+                            </div>
+                            <div class="face-hint">Kliknij kartę lub naciśnij Spację, aby zobaczyć odpowiedź</div>
+                        </div>
+
+                        <div class="flashcard-face flashcard-back">
+                            <div class="face-top">
+                                <span class="face-label" id="back-label">Definicja</span>
+                                <button type="button" class="star-btn" id="star-back" title="Dodaj gwiazdkę (S)">☆</button>
+                            </div>
+                            <div class="face-body">
+                                <div class="face-text-def" id="back-text"></div>
+                            </div>
+                            <div class="face-hint">Oceń swoją znajomość pojęcia poniżej</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-controls">
+                    <button type="button" class="btn btn-secondary" id="btn-prev">← Poprzednia</button>
+
+                    <div class="judge-actions">
+                        <button type="button" class="btn btn-danger" id="btn-still-learning">✕ Jeszcze się uczę</button>
+                        <button type="button" class="btn btn-success" id="btn-know">✓ Umiem</button>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" id="btn-next">Następna →</button>
+                </div>
+
+                <div class="shortcuts-bar">
+                    <span><kbd class="kbd">Spacja</kbd> Obróć</span>
+                    <span><kbd class="kbd">←</kbd><kbd class="kbd">→</kbd> Nawigacja</span>
+                    <span><kbd class="kbd">1</kbd> Jeszcze się uczę</span>
+                    <span><kbd class="kbd">2</kbd> Umiem</span>
+                    <span><kbd class="kbd">S</kbd> Gwiazdka</span>
+                </div>
+            </div>
+
+            <div id="empty-view" class="empty-state" hidden>
+                <h2>Brak fiszek w tym filtrze</h2>
+                <p>Zmień filtr powyżej (np. na „Wszystkie”) lub dodaj fiszki w zakładce Baza.</p>
+                <button type="button" class="btn btn-primary" id="btn-show-all">Pokaż wszystkie fiszki</button>
+            </div>
+
+            <div id="summary-view" class="summary-card" hidden>
+                <h2>Świetna robota! Koniec talii 🎉</h2>
+                <div class="summary-score" id="summary-score">0%</div>
+                <p class="page-subtitle" id="summary-details"></p>
+                <div class="summary-actions">
+                    <button type="button" class="btn btn-primary" id="btn-review-missed">Powtórz nieopanowane</button>
+                    <button type="button" class="btn btn-secondary" id="btn-restart-all">Zacznij talię od nowa</button>
+                    <a href="ucz.html" class="btn btn-secondary">Przejdź do „Ucz się” →</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="default-data.js"></script>
+    <script src="app.js"></script>
+    <script>
+        (async function () {
+            QuizletApp.initTheme();
+            const allCards = await QuizletApp.loadCards();
+            QuizletApp.updateNavBadge(allCards.length);
+
+            let filterMode = 'all';
+            let swapped = false;
+            let deck = [];
+            let index = 0;
+            let isFlipped = false;
+            let sessionKnown = new Set();
+            let sessionLearning = new Set();
+
+            const deckView = document.getElementById('deck-view');
+            const emptyView = document.getElementById('empty-view');
+            const summaryView = document.getElementById('summary-view');
+            const flashcardEl = document.getElementById('flashcard');
+            const frontLabel = document.getElementById('front-label');
+            const backLabel = document.getElementById('back-label');
+            const frontText = document.getElementById('front-text');
+            const backText = document.getElementById('back-text');
+            const starFront = document.getElementById('star-front');
+            const starBack = document.getElementById('star-back');
+            const cardCounter = document.getElementById('card-counter');
+            const cardStatusLabel = document.getElementById('card-status-label');
+            const deckProgress = document.getElementById('deck-progress');
+            const sessionLearningEl = document.getElementById('session-learning');
+            const sessionKnownEl = document.getElementById('session-known');
+
+            function buildDeck(customList = null) {
+                let source = customList || allCards;
+                if (!customList) {
+                    if (filterMode === 'starred') {
+                        source = allCards.filter((c) => QuizletApp.getCardState(c.id).starred);
+                    } else if (filterMode === 'unmastered') {
+                        source = allCards.filter((c) => QuizletApp.getCardState(c.id).status !== 'known');
+                    }
+                }
+                deck = source.slice();
+                index = 0;
+                isFlipped = false;
+                sessionKnown = new Set();
+                sessionLearning = new Set();
+                render();
+            }
+
+            function updateCounters() {
+                sessionLearningEl.textContent = `Do nauki: ${sessionLearning.size}`;
+                sessionKnownEl.textContent = `Umiem: ${sessionKnown.size}`;
+            }
+
+            function render() {
+                updateCounters();
+
+                if (deck.length === 0) {
+                    deckView.hidden = true;
+                    summaryView.hidden = true;
+                    emptyView.hidden = false;
+                    return;
+                }
+
+                if (index >= deck.length) {
+                    deckView.hidden = true;
+                    emptyView.hidden = true;
+                    summaryView.hidden = false;
+
+                    const knownCount = sessionKnown.size;
+                    const learningCount = sessionLearning.size;
+                    const total = deck.length;
+                    const pct = Math.round((knownCount / total) * 100);
+                    document.getElementById('summary-score').textContent = `${pct}%`;
+                    document.getElementById('summary-details').textContent =
+                        `Oznaczono jako „Umiem”: ${knownCount} z ${total} • Jeszcze do powtórki: ${learningCount}`;
+                    document.getElementById('btn-review-missed').hidden = learningCount === 0;
+                    return;
+                }
+
+                deckView.hidden = false;
+                emptyView.hidden = true;
+                summaryView.hidden = true;
+
+                const card = deck[index];
+                const state = QuizletApp.getCardState(card.id);
+
+                flashcardEl.classList.toggle('flipped', isFlipped);
+
+                frontLabel.textContent = swapped ? 'Definicja' : 'Pojęcie';
+                backLabel.textContent = swapped ? 'Pojęcie' : 'Definicja';
+
+                frontText.className = swapped ? 'face-text-def' : 'face-text-term';
+                backText.className = swapped ? 'face-text-term' : 'face-text-def';
+
+                frontText.textContent = swapped ? card.definition : card.term;
+                backText.textContent = swapped ? card.term : card.definition;
+
+                const starIcon = state.starred ? '★' : '☆';
+                [starFront, starBack].forEach((btn) => {
+                    btn.textContent = starIcon;
+                    btn.classList.toggle('starred', state.starred);
+                });
+
+                cardCounter.textContent = `${index + 1} / ${deck.length}`;
+                cardStatusLabel.textContent =
+                    state.status === 'known' ? '✓ Opanowana' :
+                    state.status === 'learning' ? '• W trakcie nauki' : 'Nowa karta';
+
+                deckProgress.style.width = `${Math.round(((index + 1) / deck.length) * 100)}%`;
+                document.getElementById('btn-prev').disabled = index === 0;
+            }
+
+            function flipCard() {
+                if (deckView.hidden) return;
+                isFlipped = !isFlipped;
+                flashcardEl.classList.toggle('flipped', isFlipped);
+            }
+
+            function goNext() {
+                if (index < deck.length - 1) {
+                    index++;
+                    isFlipped = false;
+                    render();
+                } else {
+                    index = deck.length;
+                    render();
+                }
+            }
+
+            function goPrev() {
+                if (index > 0) {
+                    index--;
+                    isFlipped = false;
+                    render();
+                }
+            }
+
+            function judge(known) {
+                if (deckView.hidden || !deck[index]) return;
+                const card = deck[index];
+                if (known) {
+                    QuizletApp.setCardStatus(card.id, 'known');
+                    sessionKnown.add(card.id);
+                    sessionLearning.delete(card.id);
+                } else {
+                    QuizletApp.setCardStatus(card.id, 'learning');
+                    sessionLearning.add(card.id);
+                    sessionKnown.delete(card.id);
+                }
+                goNext();
+            }
+
+            function handleStar(e) {
+                e.stopPropagation();
+                const card = deck[index];
+                if (!card) return;
+                const starred = QuizletApp.toggleStar(card.id);
+                QuizletApp.showToast(starred ? 'Dodano gwiazdkę ★' : 'Usunięto gwiazdkę', 'info');
+                render();
+            }
+
+            flashcardEl.addEventListener('click', flipCard);
+            starFront.addEventListener('click', handleStar);
+            starBack.addEventListener('click', handleStar);
+
+            document.getElementById('btn-prev').addEventListener('click', goPrev);
+            document.getElementById('btn-next').addEventListener('click', goNext);
+            document.getElementById('btn-know').addEventListener('click', () => judge(true));
+            document.getElementById('btn-still-learning').addEventListener('click', () => judge(false));
+
+            document.getElementById('btn-shuffle').addEventListener('click', () => {
+                deck = QuizletApp.shuffleArray(deck);
+                index = 0;
+                isFlipped = false;
+                QuizletApp.showToast('Potasowano fiszki 🔀', 'info');
+                render();
+            });
+
+            document.getElementById('btn-swap').addEventListener('click', (e) => {
+                swapped = !swapped;
+                isFlipped = false;
+                e.currentTarget.textContent = swapped ? '🔄 Przód: Definicja' : '🔄 Przód: Pojęcie';
+                e.currentTarget.classList.toggle('active-toggle', swapped);
+                render();
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', () => buildDeck());
+            document.getElementById('btn-restart-all').addEventListener('click', () => buildDeck());
+            document.getElementById('btn-review-missed').addEventListener('click', () => {
+                const missed = deck.filter((c) => sessionLearning.has(c.id));
+                buildDeck(missed);
+            });
+
+            document.getElementById('btn-show-all').addEventListener('click', () => {
+                filterMode = 'all';
+                document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
+                buildDeck();
+            });
+
+            document.querySelectorAll('[data-filter]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    filterMode = btn.dataset.filter;
+                    document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+                    buildDeck();
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (deckView.hidden) return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    goNext();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    goPrev();
+                } else if (e.key === '1') {
+                    judge(false);
+                } else if (e.key === '2') {
+                    judge(true);
+                } else if (e.key.toLowerCase() === 's') {
+                    handleStar(e);
+                }
+            });
+
+            buildDeck();
+        })();
+    </script>
+</body>
+</html>

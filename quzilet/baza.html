@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizlet — Baza fiszek</title>
+    <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-logo">Q</span>
+                <span>Quizlet</span>
+            </a>
+            <nav aria-label="Główna nawigacja">
+                <ol class="nav-list">
+                    <li><a class="nav-link" href="index.html">Start</a></li>
+                    <li><a class="nav-link" href="fiszki.html">Fiszki</a></li>
+                    <li><a class="nav-link" href="ucz.html">Ucz się</a></li>
+                    <li><a class="nav-link active" href="baza.html">Baza</a></li>
+                </ol>
+            </nav>
+            <div class="nav-right">
+                <span class="nav-badge" id="nav-card-count">Ładowanie...</span>
+                <button type="button" class="icon-btn" id="theme-toggle" title="Zmień motyw">☀️</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-main">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Baza fiszek</h1>
+                <p class="page-subtitle" id="db-source-info">Przeglądaj, edytuj oraz importuj/eksportuj pliki <code>.txt</code> oddzielone tabulatorem (lub myślnikiem <code> - </code>).</p>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export">⬇ Eksportuj .txt (TAB)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-restore-txt">↺ Przywróć quzilet.txt</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-reset-progress">🗑 Resetuj postęp</button>
+            </div>
+        </div>
+
+        <section class="panel-grid">
+            <div class="panel">
+                <h2>➕ Dodaj nową fiszkę</h2>
+                <form id="add-card-form" class="form-grid">
+                    <div>
+                        <label class="form-label" for="new-term">Pojęcie</label>
+                        <input type="text" id="new-term" class="input-field" placeholder="np. GPIOx->ODR" required>
+                    </div>
+                    <div>
+                        <label class="form-label" for="new-def">Definicja</label>
+                        <textarea id="new-def" class="textarea-field" rows="3" placeholder="np. rejestr wyjściowy portu GPIO..." required></textarea>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">Dodaj do bazy</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>📥 Importuj z pliku .txt (tabulator / myślnik)</h2>
+                <div class="dropzone" id="dropzone">
+                    <strong>Kliknij, aby wybrać plik .txt</strong> lub upuść go tutaj
+                    <p>Obsługiwany format: <code>pojęcie [TAB] definicja</code> oraz <code>pojęcie - definicja</code></p>
+                    <input type="file" id="file-input" accept=".txt,.tsv,.csv,text/plain" hidden>
+                </div>
+                <div class="form-grid">
+                    <textarea id="import-textarea" class="textarea-field" rows="3" placeholder="Lub wklej tutaj wiersze z pliku .txt (oddzielone tabulatorem lub ' - ')..."></textarea>
+                    <div class="import-preview" id="import-preview">Wklej tekst lub wczytaj plik .txt, aby zobaczyć podgląd parsowania.</div>
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-import-replace" disabled>Zastąp bazę</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-import-append" disabled>Dopisz do bazy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="db-toolbar">
+                <div class="search-wrap">
+                    <input type="search" id="search-input" class="input-field" placeholder="🔍 Szukaj pojęcia lub definicji (np. RCC, GPIO, PLL, stack)...">
+                </div>
+                <div class="pill-group" role="group" aria-label="Filtr bazy">
+                    <button type="button" class="pill-btn active" data-db-filter="all">Wszystkie (<span id="count-all">0</span>)</button>
+                    <button type="button" class="pill-btn" data-db-filter="known">Opanowane (<span id="count-known">0</span>)</button>
+                    <button type="button" class="pill-btn" data-db-filter="learning">W trakcie (<span id="count-learning">0</span>)</button>
+                    <button type="button" class="pill-btn" data-db-filter="starred">★ (<span id="count-starred">0</span>)</button>
+                </div>
+            </div>
+
+            <div class="db-list" id="db-list"></div>
+        </section>
+    </main>
+
+    <script src="default-data.js"></script>
+    <script src="app.js"></script>
+    <script>
+        (async function () {
+            QuizletApp.initTheme();
+            let cards = await QuizletApp.loadCards();
+            QuizletApp.updateNavBadge(cards.length);
+
+            let dbFilter = 'all';
+            let searchQuery = '';
+            let editingId = null;
+
+            const dbList = document.getElementById('db-list');
+            const searchInput = document.getElementById('search-input');
+            const importTextarea = document.getElementById('import-textarea');
+            const importPreview = document.getElementById('import-preview');
+            const btnImportReplace = document.getElementById('btn-import-replace');
+            const btnImportAppend = document.getElementById('btn-import-append');
+
+            function updateCounts() {
+                const s = QuizletApp.getSummary(cards);
+                document.getElementById('count-all').textContent = s.total;
+                document.getElementById('count-known').textContent = s.known;
+                document.getElementById('count-learning').textContent = s.learning;
+                document.getElementById('count-starred').textContent = s.starred;
+                QuizletApp.updateNavBadge(cards.length);
+                document.getElementById('db-source-info').innerHTML =
+                    `Aktualne źródło: <strong>${QuizletApp.escapeHtml(QuizletApp.getDataSourceLabel())}</strong> • Obsługa separatora <code>TAB</code> oraz <code> - </code>.`;
+            }
+
+            function renderList() {
+                updateCounts();
+                const q = searchQuery.trim().toLowerCase();
+
+                const filtered = cards.filter((c) => {
+                    const st = QuizletApp.getCardState(c.id);
+                    if (dbFilter === 'known' && st.status !== 'known') return false;
+                    if (dbFilter === 'learning' && st.status !== 'learning') return false;
+                    if (dbFilter === 'starred' && !st.starred) return false;
+                    if (q && !c.term.toLowerCase().includes(q) && !c.definition.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    dbList.innerHTML = `
+                        <div class="empty-state">
+                            <h3>Brak pasujących fiszek</h3>
+                            <p>Spróbuj zmienić wyszukiwanie lub filtr.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                dbList.innerHTML = filtered.map((card, idx) => {
+                    const st = QuizletApp.getCardState(card.id);
+                    const statusBadge = st.status === 'known'
+                        ? '<span class="badge badge-known">Opanowane</span>'
+                        : st.status === 'learning'
+                            ? '<span class="badge badge-learning">W trakcie</span>'
+                            : '<span class="badge badge-new">Nowe</span>';
+
+                    const sepBadge = card.separator === 'tab'
+                        ? '<span class="badge badge-sep">TAB</span>'
+                        : '<span class="badge badge-sep"> - </span>';
+
+                    const isEditing = editingId === card.id;
+
+                    return `
+                        <article class="db-card" data-id="${QuizletApp.escapeHtml(card.id)}">
+                            <div class="db-term-col">
+                                <div class="db-term">${QuizletApp.escapeHtml(card.term)}</div>
+                                <div class="db-badges">${statusBadge}${sepBadge}</div>
+                            </div>
+                            <div class="db-def">${QuizletApp.escapeHtml(card.definition)}</div>
+                            <div class="db-actions">
+                                <button type="button" class="star-btn ${st.starred ? 'starred' : ''}" data-action="star" title="Gwiazdka">
+                                    ${st.starred ? '★' : '☆'}
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-action="edit" title="Edytuj">✏️</button>
+                                <button type="button" class="btn btn-danger btn-sm" data-action="delete" title="Usuń">🗑</button>
+                            </div>
+                            ${isEditing ? `
+                                <form class="db-edit-form" data-edit-form="${QuizletApp.escapeHtml(card.id)}">
+                                    <div>
+                                        <label class="form-label">Pojęcie</label>
+                                        <input type="text" name="term" class="input-field" value="${QuizletApp.escapeHtml(card.term)}" required>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">Definicja</label>
+                                        <textarea name="definition" class="textarea-field" rows="2" required>${QuizletApp.escapeHtml(card.definition)}</textarea>
+                                    </div>
+                                    <div class="toolbar-group" style="grid-column:1/-1;">
+                                        <button type="submit" class="btn btn-primary btn-sm">Zapisz zmiany</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" data-action="cancel-edit">Anuluj</button>
+                                    </div>
+                                </form>
+                            ` : ''}
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            /* ---------------- Delegacja akcji na liście ---------------- */
+
+            dbList.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-action]');
+                if (!btn) return;
+                const cardEl = btn.closest('.db-card');
+                if (!cardEl) return;
+                const id = cardEl.dataset.id;
+                const action = btn.dataset.action;
+
+                if (action === 'star') {
+                    QuizletApp.toggleStar(id);
+                    renderList();
+                } else if (action === 'edit') {
+                    editingId = editingId === id ? null : id;
+                    renderList();
+                } else if (action === 'cancel-edit') {
+                    editingId = null;
+                    renderList();
+                } else if (action === 'delete') {
+                    const card = cards.find((c) => c.id === id);
+                    if (!card) return;
+                    if (confirm(`Usunąć fiszkę „${card.term}”?`)) {
+                        cards = QuizletApp.saveCustomCards(cards.filter((c) => c.id !== id));
+                        if (editingId === id) editingId = null;
+                        QuizletApp.showToast('Usunięto fiszkę', 'info');
+                        renderList();
+                    }
+                }
+            });
+
+            dbList.addEventListener('submit', (e) => {
+                const form = e.target.closest('[data-edit-form]');
+                if (!form) return;
+                e.preventDefault();
+                const id = form.dataset.editForm;
+                const term = form.elements.term.value.trim();
+                const definition = form.elements.definition.value.trim();
+                if (!term || !definition) return;
+
+                cards = QuizletApp.saveCustomCards(cards.map((c) => (
+                    c.id === id ? { ...c, term, definition } : c
+                )));
+                editingId = null;
+                QuizletApp.showToast('Zapisano zmiany ✓', 'success');
+                renderList();
+            });
+
+            /* ---------------- Dodawanie fiszki ---------------- */
+
+            document.getElementById('add-card-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const termInput = document.getElementById('new-term');
+                const defInput = document.getElementById('new-def');
+                const term = termInput.value.trim();
+                const definition = defInput.value.trim();
+                if (!term || !definition) return;
+
+                cards = QuizletApp.saveCustomCards([
+                    { term, definition, separator: 'tab' },
+                    ...cards
+                ]);
+                termInput.value = '';
+                defInput.value = '';
+                QuizletApp.showToast(`Dodano fiszkę „${term}” ✓`, 'success');
+                renderList();
+            });
+
+            /* ---------------- Import pliku .txt / wklejanie ---------------- */
+
+            function updateImportPreview() {
+                const raw = importTextarea.value;
+                if (!raw.trim()) {
+                    importPreview.textContent = 'Wklej tekst lub wczytaj plik .txt, aby zobaczyć podgląd parsowania.';
+                    btnImportReplace.disabled = true;
+                    btnImportAppend.disabled = true;
+                    return;
+                }
+                const { stats } = QuizletApp.parseQuizletText(raw);
+                importPreview.innerHTML =
+                    `Rozpoznano <strong>${stats.total}</strong> fiszek ` +
+                    `(tabulator: <strong>${stats.tabCount}</strong>, myślnik <code> - </code>: <strong>${stats.dashCount}</strong>` +
+                    (stats.skipped > 0 ? `, pominięto: ${stats.skipped}` : '') + ').';
+                const ok = stats.total > 0;
+                btnImportReplace.disabled = !ok;
+                btnImportAppend.disabled = !ok;
+            }
+
+            importTextarea.addEventListener('input', updateImportPreview);
+
+            function handleFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    importTextarea.value = String(reader.result || '');
+                    updateImportPreview();
+                    QuizletApp.showToast(`Wczytano plik: ${file.name}`, 'info');
+                };
+                reader.readAsText(file, 'utf-8');
+            }
+
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('file-input');
+
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+            });
+
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            btnImportReplace.addEventListener('click', () => {
+                const { cards: imported } = QuizletApp.parseQuizletText(importTextarea.value);
+                if (imported.length === 0) return;
+                cards = QuizletApp.saveCustomCards(imported);
+                importTextarea.value = '';
+                updateImportPreview();
+                QuizletApp.showToast(`Zastąpiono bazę (${cards.length} fiszek) ✓`, 'success');
+                renderList();
+            });
+
+            btnImportAppend.addEventListener('click', () => {
+                const { cards: imported } = QuizletApp.parseQuizletText(importTextarea.value);
+                if (imported.length === 0) return;
+                cards = QuizletApp.saveCustomCards([...cards, ...imported]);
+                importTextarea.value = '';
+                updateImportPreview();
+                QuizletApp.showToast(`Dopisano ${imported.length} fiszek ✓`, 'success');
+                renderList();
+            });
+
+            /* ---------------- Eksport, Reset, Filtry ---------------- */
+
+            document.getElementById('btn-export').addEventListener('click', () => {
+                const txt = QuizletApp.exportToTxt(cards);
+                QuizletApp.downloadTextFile('quzilet.txt', txt);
+                QuizletApp.showToast('Wyeksportowano bazę do quzilet.txt (oddzielone tabulatorem)', 'success');
+            });
+
+            document.getElementById('btn-restore-txt').addEventListener('click', async () => {
+                if (!confirm('Przywrócić domyślne fiszki z pliku quzilet.txt? Własne zmiany w bazie zostaną nadpisane.')) return;
+                cards = await QuizletApp.resetToDefaultTxt();
+                QuizletApp.showToast(`Przywrócono ${cards.length} fiszek z quzilet.txt ✓`, 'success');
+                renderList();
+            });
+
+            document.getElementById('btn-reset-progress').addEventListener('click', () => {
+                if (!confirm('Wyzerować cały postęp nauki i gwiazdki?')) return;
+                QuizletApp.resetProgress();
+                QuizletApp.showToast('Postęp nauki został wyzerowany', 'info');
+                renderList();
+            });
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderList();
+            });
+
+            document.querySelectorAll('[data-db-filter]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    dbFilter = btn.dataset.dbFilter;
+                    document.querySelectorAll('[data-db-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+                    renderList();
+                });
+            });
+
+            renderList();
+        })();
+    </script>
+</body>
+</html>
