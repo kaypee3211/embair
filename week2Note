@@ -1,4 +1,4 @@
-CMSIS - header layer giving direct access to hardware registers in C
+CMSIS - header layer giving direct access to hardware registers in C - responsible for .h files in C
 HAL - using graphic u can combine each pin to others and program will write algorithm by its own. Its ready highlevel library.
 
 
