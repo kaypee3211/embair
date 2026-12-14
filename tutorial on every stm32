@@ -25,19 +25,29 @@ RCC->CFGR:
 - Bits 10-12 (PPRE1): APB1 
 - Bits 13-15 (PPRE2): APB2 
 
-4.Enable bus lines:
-RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
-RCC->AHB1ENR |= RCC_AHB1ENR_DMA1EN;
-RCC->AHB1ENR |= RCC_AHB1ENR_DMA2EN;
+4. ENABLE PERIPHERAL CLOCKS (must be enabled before configuring the peripheral)
 
-RCC->AHB1ENR - Enable clock for AHB1 peripherals (must be enabled before configuring them):
-- Bit 0: GPIOA
-- Bit 1: GPIOB
-- Bit 2: GPIOC
-- Bit 3: GPIOD
-- Bit 4: GPIOE
+RCC->AHB1ENR (AHB1 bus peripherals):
+- Bit 0:  GPIOA
+- Bit 1:  GPIOB
+- Bit 2:  GPIOC
+- Bit 3:  GPIOD
+- Bit 4:  GPIOE
 - Bit 21: DMA1
 - Bit 22: DMA2
+
+RCC->APB1ENR (APB1 bus peripherals):
+- Bit 17: USART2
+- Bit 18: USART3
+
+RCC->APB2ENR (APB2 bus peripherals):
+- Bit 4:  USART1
+- Bit 8:  ADC1
+- Bit 12: SPI1
+
+Example in code (using CMSIS bit masks):
+RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;   // sets Bit 0 to 1
+RCC->APB2ENR |= RCC_APB2ENR_USART1EN;  // sets Bit 4 to 1
 
 5.PPL LOOP
 RCC->PLLCFGR - bit 22 (0-hsi,1-hse)

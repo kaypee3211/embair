@@ -19,3 +19,33 @@ heap - obszar w pamieci ram przeznaczony na dynamiczna alokacje pamieci w trakci
 with volatile the compiler goes everytime to variable check value and changes it if program has that opertaion
 
 OSC_IN and OSC_OUT -  quartz crystal resonator (its funciton is to generate a highly stable clock signal taht sets the operating rhytm for a microcontroller or digital circuit)
+
+
+task 1:
+
+STM32F4 GPIO Setup for USART1_RX (PA10)
+
+1. PA10 (Pin Name)
+- P = Pin/Port, A = Port A (GPIOA), 10 = pin number 10 (each port has pins 0-15).
+- PA10 is the default physical pin wired internally to USART1_RX.
+- Enable the GPIOA clock first in RCC->AHB1ENR before configuring the pin.
+
+2. MODER (Mode Register)
+- Sets the pin mode using 2 bits per pin (pin 10 uses bits 21:20).
+- Modes: 00 = Input, 01 = Output, 10 = Alternate Function (AF), 11 = Analog.
+- Set to 10 (AF) to hand pin control over to an internal peripheral (USART1).
+
+3. AFR & AF7 (Alternate Function Register)
+- Selects which internal peripheral connects to the pin (AF0 to AF15, 4 bits per pin).
+- AFR[0] controls pins 0-7; AFR[1] controls pins 8-15.
+- Pin 10 is in AFR[1] at bit offset 8: (10 - 8) * 4 = 8.
+- Per the STM32F4 datasheet, AF7 maps PA10 to USART1_RX.
+
+Code:
+RCC->AHB1ENR  |= RCC_AHB1ENR_GPIOAEN;
+GPIOA->MODER  &= ~(3U << 20);
+GPIOA->MODER  |=  (2U << 20);
+GPIOA->AFR[1] &= ~(0xFU << 8);
+GPIOA->AFR[1] |=  (7U << 8);
+
+
